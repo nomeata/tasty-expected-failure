@@ -1,5 +1,7 @@
 {-# LANGUAGE CPP #-}
 {-# LANGUAGE DeriveDataTypeable, ScopedTypeVariables, LambdaCase #-}
+{- HLINT ignore "Avoid restricted function" -}
+
 module Test.Tasty.ExpectedFailure (expectFail, expectFailBecause, ignoreTest, ignoreTestBecause, wrapTest) where
 
 import Test.Tasty.Options
@@ -9,13 +11,18 @@ import Test.Tasty.Providers
 import Test.Tasty.Providers.ConsoleFormat ( ResultDetailsPrinter(..) )
 #endif
 import Test.Tasty ( Timeout(..), askOption, localOption )
+import Data.Int (Int64)
 import Data.Typeable
 import Data.Tagged
 import Data.Maybe
 import Data.Monoid
 import Control.Exception ( displayException, evaluate, try, SomeException )
-import Control.Concurrent.Timeout ( timeout )
 
+#ifdef MIN_VERSION_unbounded_delays
+import Control.Concurrent.Timeout (timeout)
+#else
+import System.Timeout (timeout)
+#endif
 
 data WrappedTest t = WrappedTest Timeout (IO Result -> IO Result) t
     deriving Typeable
@@ -30,7 +37,10 @@ instance forall t. IsTest t => IsTest (WrappedTest t) where
       -- and exceptions as *expected* failures.
       let (pre,post) = case tmout of
                          NoTimeout -> (fmap Just, fromJust)
-                         Timeout t s -> (timeout t, fromMaybe (timeoutResult t s))
+                         Timeout t s ->
+                            -- If compiled with unbounded-delays then t' :: Integer, otherwise t' :: Int
+                            let t' = fromInteger (min (max 0 t) (toInteger (maxBound :: Int64))) in
+                            (timeout t', fromMaybe (timeoutResult t s))
           timeoutResult t s =
             Result { resultOutcome = Failure $ TestTimedOut t
                    , resultDescription = "Timed out after " <> s
