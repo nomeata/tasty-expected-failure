@@ -66,6 +66,7 @@ test-suite expected-fail-hh-tests
   main-is:             TestExpectedFailsHH.hs
   build-depends:       base,
                        hedgehog,
+                       monad-control >= 1.0.0.3,
                        tasty,
                        tasty-hedgehog,
                        tasty-expected-failure
