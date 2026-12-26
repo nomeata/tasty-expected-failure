@@ -36,6 +36,7 @@ library
     base >= 4.11 && <5,
     tasty >= 1.3.1 && < 1.6
   default-language:    Haskell2010
+  ghc-options: -Wall
 
   -- No reason to depend on unbounded-delays on 64-bit architecture
   if(!arch(x86_64) && !arch(aarch64) && !arch(ppc64le) && !arch(ppc64) && !arch(s390x) && !arch(riscv64) && !arch(loongarch64))
