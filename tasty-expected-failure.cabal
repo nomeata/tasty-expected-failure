@@ -6,7 +6,7 @@ description:
  "Test.Tasty.ExpectedFailure", you can mark that you expect test cases to fail,
  and not to pass.
  .
- This can for example be used for test-driven development: Create the tests,
+ This can for example be used for test-driven development: create the tests,
  mark them with 'Test.Tasty.ExpectedFailure.expectFail', and you can still push
  to the main branch, without your continuous integration branch failing.
  .
@@ -15,7 +15,7 @@ description:
  can remove the 'Test.Tasty.ExpectedFailure.expectFail' marker.
  .
  The module also provides 'Test.Tasty.ExpectedFailure.ignoreTest' to avoid
- running a test. Both funtions are implemented via the more general
+ running a test. Both functions are implemented via the more general
  'Test.Tasty.ExpectedFailure.wrapTest', which is also provided.
 homepage: http://github.com/nomeata/tasty-expected-failure
 license:             MIT
