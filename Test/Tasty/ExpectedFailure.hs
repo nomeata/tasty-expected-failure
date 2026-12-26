@@ -4,17 +4,16 @@
 
 module Test.Tasty.ExpectedFailure (expectFail, expectFailBecause, ignoreTest, ignoreTestBecause, wrapTest) where
 
-import Test.Tasty.Options
-import Test.Tasty.Runners
-import Test.Tasty.Providers
-import Test.Tasty.Providers.ConsoleFormat ( ResultDetailsPrinter(..) )
-import Test.Tasty ( Timeout(..), askOption, localOption )
+import Test.Tasty.Options (OptionDescription)
+import Test.Tasty.Runners (TestTree(..), Result(..), resultSuccessful, FailureReason(..), Outcome(..))
+import Test.Tasty.Providers (TestTree, Result, testPassed, IsTest(..))
+import Test.Tasty.Providers.ConsoleFormat (ResultDetailsPrinter(..))
+import Test.Tasty (Timeout(..), askOption, localOption)
 import Data.Int (Int64)
-import Data.Typeable
-import Data.Tagged
-import Data.Maybe
-import Data.Monoid
-import Control.Exception ( displayException, evaluate, try, SomeException )
+import Data.Typeable (Typeable)
+import Data.Tagged (retag, Tagged)
+import Data.Maybe (fromJust, fromMaybe)
+import Control.Exception (displayException, evaluate, try, SomeException)
 
 #ifdef MIN_VERSION_unbounded_delays
 import Control.Concurrent.Timeout (timeout)
