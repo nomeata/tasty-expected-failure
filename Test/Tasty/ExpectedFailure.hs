@@ -4,6 +4,8 @@
 {-# LANGUAGE TypeApplications #-}
 {- HLINT ignore "Avoid restricted function" -}
 
+-- | Mark that you expect test cases to fail, and not to pass.
+
 module Test.Tasty.ExpectedFailure (expectFail, expectFailBecause, ignoreTest, ignoreTestBecause, wrapTest) where
 
 import Test.Tasty.Runners (TestTree(..), Result(..), resultSuccessful, FailureReason(..), Outcome(..))
@@ -24,14 +26,14 @@ import System.Timeout (timeout)
 data WrappedTest t = WrappedTest Timeout (IO Result -> IO Result) t
 
 instance forall t. IsTest t => IsTest (WrappedTest t) where
-    run opts (WrappedTest tmout wrap test) prog =
+    run opts (WrappedTest testTimeout wrap test) prog =
       -- Re-implement timeouts and exception handling *inside* the
       -- wrapper.  The primary location for timeout and exception
       -- handling is in `executeTest` in the Tasty module's
       -- Test.Tasty.Run implementation, but that handling is above the
       -- level of this wrapper which therefore cannot absorb timeouts
       -- and exceptions as *expected* failures.
-      let (pre,post) = case tmout of
+      let (pre,post) = case testTimeout of
                          NoTimeout -> (fmap Just, fromJust)
                          Timeout t s ->
                             -- If compiled with unbounded-delays then t' :: Integer, otherwise t' :: Int
@@ -91,7 +93,7 @@ instance forall t. IsTest t => IsTest (WrappedTest t) where
     -- intent of tasty-expected-failure handling.
 
 
--- | 'wrapTest' allows you to modify the behaviour of the tests, e.g. by
+-- | 'wrapTest' allows you to modify the behavior of the tests, e.g. by
 -- modifying the result or not running the test at all. It is used to implement
 -- 'expectFail' and 'ignoreTest'.
 wrapTest :: (IO Result -> IO Result) -> TestTree -> TestTree
@@ -103,23 +105,23 @@ wrapTest wrap = go
       SingleTest n (WrappedTest old_timeout wrap t)
     go (TestGroup name tests) = TestGroup name (map go tests)
     go (PlusTestOptions plus tree) = PlusTestOptions plus (go tree)
-    go (WithResource spec gentree) = WithResource spec (go . gentree)
+    go (WithResource spec genTree) = WithResource spec (go . genTree)
     go (AskOptions f) = AskOptions (go . f)
     go (After ty expr tree) = After ty expr (go tree)
 
--- | Marks all tests in the given test suite as expected failures: The tests will
+-- | Marks all tests in the given test suite as expected failures: the tests will
 -- still be run, but if they succeed, it is reported as a test suite failure,
 -- and conversely a the failure of the test is ignored.
 --
 -- Any output of a failing test is still printed.
 --
 -- This is useful if, in a test driven development, tests are written and
--- commited to the master branch before their implementation: It allows the
+-- committed to the master branch before their implementation: it allows the
 -- tests to fail (as expected) without making the whole test suite fail.
 --
 -- Similarly, regressions and bugs can be documented in the test suite this
--- way, until a fix is commited, and if a fix is applied (intentionally or
--- accidentially), the test suite will remind you to remove the 'expectFail'
+-- way, until a fix is committed, and if a fix is applied (intentionally or
+-- accidentally), the test suite will remind you to remove the 'expectFail'
 -- marker.
 expectFail :: TestTree -> TestTree
 expectFail = expectFail' Nothing
@@ -147,8 +149,8 @@ expectFail' reason = wrapTest (fmap change)
 
 -- | Prevents the tests from running and reports them as succeeding.
 --
--- This may be be desireable as an alternative to commenting out the tests. This
--- way, they are still typechecked (preventing bitrot), and the test report
+-- This may be be desirable as an alternative to commenting out the tests. This
+-- way, they are still typechecked (preventing bit rot), and the test report
 -- lists them, which serves as a reminder that there are ignored tests.
 --
 -- Note that any setup/teardown actions executed by 'Test.Tasty.withResource'
@@ -156,8 +158,8 @@ expectFail' reason = wrapTest (fmap change)
 --
 -- @
 -- askOption $ \\(MyFlag b) -> if b
---                            then withResource mytest
---                            else ignoreTest . mytest $ return junkvalue
+--                            then withResource myTest
+--                            else ignoreTest . myTest $ return junkValue
 -- @
 ignoreTest :: TestTree -> TestTree
 ignoreTest = ignoreTest' Nothing
