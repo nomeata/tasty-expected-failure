@@ -107,7 +107,7 @@ wrapTest wrap = go
     go (PlusTestOptions plus tree) = PlusTestOptions plus (go tree)
     go (WithResource spec gentree) = WithResource spec (go . gentree)
     go (AskOptions f) = AskOptions (go . f)
-
+    go (After ty expr tree) = After ty expr (go tree)
 
 -- | Marks all tests in the given test suite as expected failures: The tests will
 -- still be run, but if they succeed, it is reported as a test suite failure,
