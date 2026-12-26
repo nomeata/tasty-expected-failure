@@ -1,5 +1,5 @@
 name:                tasty-expected-failure
-version:             0.12.3
+version:             0.12.4
 synopsis:            Mark tasty tests as failure expected
 description:
  With the function 'Test.Tasty.ExpectedFailure.expectFail' in the provided module
@@ -25,7 +25,7 @@ maintainer:          mail@joachim-breitner.de
 copyright:           2015 Joachim Breitner
 category:            Testing
 build-type:          Simple
-extra-source-files:  README.md
+extra-source-files:  README.md CHANGELOG.md
 cabal-version:       >=1.10
 tested-with: GHC == 10.0.1, GHC == 9.14.2, GHC == 9.12.5, GHC == 9.10.3, GHC == 9.8.4, GHC == 9.6.7, GHC == 9.4.8, GHC == 9.2.8, GHC==9.0.2, GHC==8.10.7, GHC==8.8.4, GHC==8.6.5, GHC==8.4.4
 
