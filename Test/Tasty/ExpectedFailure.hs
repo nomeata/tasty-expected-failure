@@ -1,5 +1,6 @@
 {-# LANGUAGE CPP #-}
 {-# LANGUAGE DeriveDataTypeable, ScopedTypeVariables, LambdaCase #-}
+{-# LANGUAGE TypeApplications #-}
 {- HLINT ignore "Avoid restricted function" -}
 
 module Test.Tasty.ExpectedFailure (expectFail, expectFailBecause, ignoreTest, ignoreTestBecause, wrapTest) where
@@ -9,9 +10,9 @@ import Test.Tasty.Runners (TestTree(..), Result(..), resultSuccessful, FailureRe
 import Test.Tasty.Providers (TestTree, Result, testPassed, IsTest(..))
 import Test.Tasty.Providers.ConsoleFormat (ResultDetailsPrinter(..))
 import Test.Tasty (Timeout(..), askOption, localOption)
+import Data.Coerce (coerce)
 import Data.Int (Int64)
 import Data.Typeable (Typeable)
-import Data.Tagged (retag, Tagged)
 import Data.Maybe (fromJust, fromMaybe)
 import Control.Exception (displayException, evaluate, try, SomeException)
 
@@ -72,7 +73,7 @@ instance forall t. IsTest t => IsTest (WrappedTest t) where
          >>= \case
                Right r -> return (post r)
                Left (e :: SomeException) -> return $ exceptionResult e
-    testOptions = retag (testOptions :: Tagged t [OptionDescription])
+    testOptions = coerce (testOptions @t)
 
     -- Note regarding post-run evaluate above:
     --
