@@ -1,12 +1,10 @@
 import Control.Concurrent (threadDelay)
-import Test.Tasty
-import Test.Tasty.ExpectedFailure
+import Test.Tasty (defaultMain, localOption, testGroup, mkTimeout)
+import Test.Tasty.ExpectedFailure (expectFail)
 import Test.Tasty.Golden.Advanced (goldenTest)
-import Test.Tasty.HUnit
+import Test.Tasty.HUnit (testCase, (@=?), (@?=))
 
--- n.b. running via `cabal v2-test` outputs plaintext, but running via
--- `cabal v2-run test:expected-fail-tests` will generate colorized
--- output.  It's adviseable to visually inspect this output to ensure
+-- It's adviseable to visually inspect this output to ensure
 -- that "PASS (unexpected)" is rendered in Red and "FAIL (expected)"
 -- is rendered in Green.
 

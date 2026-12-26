@@ -1,15 +1,13 @@
-import           Control.Concurrent ( threadDelay )
-import           Control.Monad.IO.Class ( liftIO )
-import           Hedgehog
+import Control.Concurrent (threadDelay)
+import Control.Monad.IO.Class (liftIO)
+import Hedgehog ((===), discard, forAll, property, success)
 import qualified Hedgehog.Gen as Gen
 import qualified Hedgehog.Range as Range
-import           Test.Tasty
-import           Test.Tasty.ExpectedFailure
-import           Test.Tasty.Hedgehog
+import Test.Tasty (defaultMain, localOption, testGroup, mkTimeout)
+import Test.Tasty.ExpectedFailure (expectFail)
+import Test.Tasty.Hedgehog (testProperty)
 
--- n.b. running via `cabal v2-test` outputs plaintext, but running via
--- `cabal v2-run test:expected-fail-tests` will generate colorized
--- output.  It's adviseable to visually inspect this output to ensure
+-- It's adviseable to visually inspect this output to ensure
 -- that "PASS (unexpected)" is rendered in Red and "FAIL (expected)"
 -- is rendered in Green.
 
