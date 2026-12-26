@@ -22,6 +22,14 @@ import Control.Concurrent.Timeout (timeout)
 import System.Timeout (timeout)
 #endif
 
+#if MIN_VERSION_base(4,19,0)
+import Data.List (unsnoc)
+#else
+unsnoc :: [a] -> Maybe ([a], a)
+unsnoc [] = Nothing
+unsnoc xs = Just (init xs, last xs)
+#endif
+
 data WrappedTest t = WrappedTest Timeout (IO Result -> IO Result) t
     deriving Typeable
 
@@ -144,9 +152,12 @@ expectFail' reason = wrapTest (fmap change)
             , resultDescription = resultDescription r <> " (expected failure)"
             , resultShortDescription = resultShortDescription r <> " (expected" <> comment <> ")"
             }
-    "" `append` s = s
-    t  `append` s | last t == '\n' = t ++ s ++ "\n"
-                  | otherwise      = t ++ "\n" ++ s
+
+    append t s = case unsnoc t of
+      Nothing -> s
+      Just (_, '\n') -> t ++ s ++ "\n"
+      Just{} -> t ++ "\n" ++ s
+
     comment = maybe "" (mappend ": ") reason
 
 -- | Prevents the tests from running and reports them as succeeding.
