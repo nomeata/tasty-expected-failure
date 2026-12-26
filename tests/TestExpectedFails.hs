@@ -12,7 +12,7 @@ import Test.Tasty.HUnit
 
 main = defaultMain $
   localOption (mkTimeout 1000000) $  -- 1s
-  testGroup "Expected Failures" $
+  testGroup "Expected Failures"
   [ testCase "clearly good" $ 1 + 1 @=? 2
   , expectFail $ testCase "clearly bad" $ 1 + 1 @=? 3
 
