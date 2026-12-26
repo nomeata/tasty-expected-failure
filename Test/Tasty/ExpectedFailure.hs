@@ -1,18 +1,17 @@
 {-# LANGUAGE CPP #-}
-{-# LANGUAGE DeriveDataTypeable, ScopedTypeVariables, LambdaCase #-}
+{-# LANGUAGE LambdaCase #-}
+{-# LANGUAGE ScopedTypeVariables #-}
 {-# LANGUAGE TypeApplications #-}
 {- HLINT ignore "Avoid restricted function" -}
 
 module Test.Tasty.ExpectedFailure (expectFail, expectFailBecause, ignoreTest, ignoreTestBecause, wrapTest) where
 
-import Test.Tasty.Options (OptionDescription)
 import Test.Tasty.Runners (TestTree(..), Result(..), resultSuccessful, FailureReason(..), Outcome(..))
-import Test.Tasty.Providers (TestTree, Result, testPassed, IsTest(..))
+import Test.Tasty.Providers (testPassed, IsTest(..))
 import Test.Tasty.Providers.ConsoleFormat (ResultDetailsPrinter(..))
 import Test.Tasty (Timeout(..), askOption, localOption)
 import Data.Coerce (coerce)
 import Data.Int (Int64)
-import Data.Typeable (Typeable)
 import Data.Maybe (fromJust, fromMaybe)
 import Control.Exception (displayException, evaluate, try, SomeException)
 
@@ -22,19 +21,10 @@ import Control.Concurrent.Timeout (timeout)
 import System.Timeout (timeout)
 #endif
 
-#if MIN_VERSION_base(4,19,0)
-import Data.List (unsnoc)
-#else
-unsnoc :: [a] -> Maybe ([a], a)
-unsnoc [] = Nothing
-unsnoc xs = Just (init xs, last xs)
-#endif
-
 data WrappedTest t = WrappedTest Timeout (IO Result -> IO Result) t
-    deriving Typeable
 
 instance forall t. IsTest t => IsTest (WrappedTest t) where
-    run opts (WrappedTest tmout wrap t) prog =
+    run opts (WrappedTest tmout wrap test) prog =
       -- Re-implement timeouts and exception handling *inside* the
       -- wrapper.  The primary location for timeout and exception
       -- handling is in `executeTest` in the Tasty module's
@@ -62,7 +52,7 @@ instance forall t. IsTest t => IsTest (WrappedTest t) where
                    , resultDetailsPrinter = ResultDetailsPrinter . const . const $ return ()
                    }
           forceList = foldr seq ()
-      in wrap $ try (pre (run opts t prog
+      in wrap $ try (pre (run opts test prog
                          -- Ensure exceptions trying to show the
                          -- failure result are caught as "expected"
                          -- (see Issue #24 and note below)
@@ -152,11 +142,6 @@ expectFail' reason = wrapTest (fmap change)
             , resultDescription = resultDescription r <> " (expected failure)"
             , resultShortDescription = resultShortDescription r <> " (expected" <> comment <> ")"
             }
-
-    append t s = case unsnoc t of
-      Nothing -> s
-      Just (_, '\n') -> t ++ s ++ "\n"
-      Just{} -> t ++ "\n" ++ s
 
     comment = maybe "" (mappend ": ") reason
 
