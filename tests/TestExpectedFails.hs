@@ -1,7 +1,7 @@
 import Control.Concurrent (threadDelay)
 import Test.Tasty
 import Test.Tasty.ExpectedFailure
-import Test.Tasty.Golden
+import Test.Tasty.Golden.Advanced (goldenTest)
 import Test.Tasty.HUnit
 
 -- n.b. running via `cabal v2-test` outputs plaintext, but running via
@@ -26,7 +26,7 @@ main = defaultMain $
 
   , expectFail $ testCase "takes too long" $ threadDelay 2000000
 
-  , expectFail $ goldenVsString "hello" "hello.out" $ return $ error "not golden"
+  , expectFail $ goldenTest "hello" (pure ()) (pure $ error "not golden") (\_ y -> y `seq` pure Nothing) (const $ pure ())
 
   -- Issue 24
   , expectFail $ testCase "this is expected to fail"
