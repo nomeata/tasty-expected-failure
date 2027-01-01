@@ -28,7 +28,7 @@ Why is this not provided by tasty?
 The author of the tasty library prefers to provide a minimal experience in the
 tasty library, instead of a batteries-included approach, and chose not to
 include these 39 lines of code in tasty. See the
-[issue](https://github.com/feuerbach/tasty/issues/114) for the discussion.
+[issue](https://github.com/UnkindPartition/tasty/issues/114) for the discussion.
 
 Instead I wrote 37 lines of cabal file, a similar number of lines of README,
 created a git repository, created a travis file, run travis to figure out on
